@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Job Auto Apply</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      min-height: 500px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      margin-bottom: 5px;
+      background: linear-gradient(45deg, #fff, #ffd700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+
+    .tab.active {
+      background: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .tab:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: auto;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, #4CAF50, #45a049);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: bold;
+      background: linear-gradient(45deg, #ffd700, #ffed4e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+
+    .job-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .job-item {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      transition: all 0.3s;
+    }
+
+    .job-item:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateX(5px);
+    }
+
+    .job-title {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .job-company {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 3px;
+    }
+
+    .job-location {
+      font-size: 11px;
+      opacity: 0.7;
+    }
+
+    .job-date {
+      font-size: 11px;
+      opacity: 0.6;
+      margin-top: 5px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      margin-top: 5px;
+    }
+
+    .status.applied {
+      background: #4CAF50;
+    }
+
+    .status.pending {
+      background: #ff9800;
+    }
+
+    .status.error {
+      background: #f44336;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      background: rgba(76, 175, 80, 0.9);
+      color: #fff;
+      font-size: 14px;
+      animation: slideIn 0.3s ease-out;
+      z-index: 1000;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      opacity: 0.6;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .filter-summary {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 12px;
+    }
+
+    .export-btn {
+      background: linear-gradient(45deg, #2196F3, #1976D2);
+      color: #fff;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.3s;
+    }
+
+    .export-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 3px 10px rgba(33, 150, 243, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🚀 Job Auto Apply</h1>
+      <p>Automate your LinkedIn job search</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="filters">Filters</button>
+      <button class="tab" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- Filters Tab -->
+    <div class="tab-content active" id="filters">
+      <div class="form-group">
+        <label>Keywords (comma-separated)</label>
+        <input type="text" id="keywords" placeholder="e.g., React, JavaScript, Frontend">
+      </div>
+
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" id="location" placeholder="e.g., Remote, New York, San Francisco">
+      </div>
+
+      <div class="form-group">
+        <label>Job Type</label>
+        <div class="checkbox-group">
+          <div class="checkbox-item">
+            <input type="checkbox" id="fulltime" value="fulltime" checked>
+            <label for="fulltime">Full-time</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="parttime" value="parttime">
+            <label for="parttime">Part-time</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="contract" value="contract">
+            <label for="contract">Contract</label>
+          </div>
+          <div class="checkbox-item">
+            <input type="checkbox" id="internship" value="internship">
+            <label for="internship">Internship</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Experience Level</label>
+        <select id="experienceLevel">
+          <option value="all">All Levels</option>
+          <option value="entry">Entry Level</option>
+          <option value="associate">Associate</option>
+          <option value="mid">Mid-Senior Level</option>
+          <option value="director">Director</option>
+          <option value="executive">Executive</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Max Applications per Session</label>
+        <input type="number" id="maxApplications" value="10" min="1" max="50">
+      </div>
+
+      <button class="btn btn-primary" id="startAutoApply">
+        Start Auto Apply
+      </button>
+      <button class="btn btn-secondary" id="stopAutoApply" style="display: none;">
+        Stop Auto Apply
+      </button>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div class="tab-content" id="dashboard">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-value" id="totalApplied">0</div>
+          <div class="stat-label">Total Applied</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="todayApplied">0</div>
+          <div class="stat-label">Today</div>
+        </div>
+      </div>
+
+      <div class="filter-summary" id="filterSummary">
+        <strong>Active Filters:</strong> None set
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 style="font-size: 16px;">Applied Jobs</h3>
+        <button class="export-btn" id="exportData">Export CSV</button>
+      </div>
+
+      <div class="job-list" id="jobList">
+        <div class="empty-state">
+          <div class="empty-state-icon">📋</div>
+          <p>No jobs applied yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-content" id="settings">
+      <div class="form-group">
+        <label>Auto-fill Resume</label>
+        <input type="text" id="resumeUrl" placeholder="Resume URL or upload path">
+      </div>
+
+      <div class="form-group">
+        <label>Cover Letter Template</label>
+        <textarea id="coverLetter" rows="4" placeholder="Enter your cover letter template..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Apply Delay (seconds)</label>
+        <input type="number" id="applyDelay" value="3" min="1" max="10">
+        <small style="font-size: 11px; opacity: 0.7;">Time to wait between applications</small>
+      </div>
+
+      <div class="form-group">
+        <div class="checkbox-item">
+          <input type="checkbox" id="easyApplyOnly" checked>
+          <label for="easyApplyOnly">Easy Apply jobs only</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="checkbox-item">
+          <input type="checkbox" id="useOCR">
+          <label for="useOCR">Use OCR for job extraction</label>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="saveSettings">Save Settings</button>
+      <button class="btn btn-secondary" id="clearData">Clear All Data</button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
